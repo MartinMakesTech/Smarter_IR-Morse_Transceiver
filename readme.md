@@ -12,14 +12,14 @@ Ein autarkes, akkubetriebenes **Zwei-Wege-Morse-Kommunikationsmodul** auf Basis 
 * **Manuelle Hand-Morsetaste (`D7`):** Über einen eingebauten Drucktaster kann jederzeit direkt von Hand gemorst werden – inklusive 38-kHz-IR-Übertragung und Buzzer-Mithörton, auch ohne Smartphone oder aktive WLAN-Verbindung.
 * **Nicht-blockierendes Multitasking (`millis()`):** Senden, Empfangen, Hand-Taste, OLED, Weboberfläche und OTA-Updates laufen parallel ohne Blockaden (inkl. 60-ms-Halbduplex-Schutz gegen eigenes IR-Echo).
 * **Voller Zeichensatz & deutsche Umlaute:** Unterstützt Groß- und Kleinschreibung (`A–Z`, `a–z`), deutsche Umlaute (`ä, ö, ü, ß` als `AE, OE, UE, SS`), Zahlen (`0–9`) sowie alle gängigen ITU-Sonderzeichen.
-* **Smartes Web-Dashboard & integrierte Anleitung:** Geführter Setup-Assistent beim ersten Start, Sende- und Live-Empfangs-Textfelder, Schnellwahl-Buttons (`SOS`, `Martin makes Tech`, `73`), Buzzer-/LED-Schalter, WPM-Geschwindigkeitsregler (`1–40 WPM`), Nachtruhe, JSON-Backup/Restore, dynamische WLAN- & Batterie-Symbole mit direktem mDNS-Link im Footer, eingebettete Bedienungsanleitung mit Schaltplan und Morse-Code-Übersicht (`/anleitung`) sowie kabellose Updates per ArduinoOTA und Browser-Upload (`.bin`).
+* **Smartes Web-Dashboard & integrierte Anleitung:** Geführter Setup-Assistent beim ersten Start, Sende- und Live-Empfangs-Textfelder mit Live-Sendedauer-Anzeige, Schnellwahl-Buttons (`SOS`, `Martin makes Tech`, `73`), Buzzer-/LED-Schalter, WPM-Geschwindigkeitsregler (`1–40 WPM`), Nachtruhe, JSON-Backup/Restore, dynamische WLAN- & Batterie-Symbole mit direktem mDNS-Link im Footer, eingebettete Bedienungsanleitung mit Schaltplan und Morse-Code-Übersicht (`/anleitung`) sowie kabellose Updates per ArduinoOTA und Browser-Upload (`.bin`).
 
 ---
 
 ## 🛠️ Benötigte Hardware & Bibliotheken
 
 ### Stückliste (pro Modul – für Zwei-Wege-Betrieb 2× benötigt)
-* **1× Wemos D1 Mini (ESP8266)**
+* **1× Wemos D1 Mini (ESP8266, 4 MB Flash)**
 * **1× 0,91" OLED-Display (`128×32` Pixel, SSD1306, I2C)**
 * **1× 5 mm Infrarot-Sende-LED (940 nm)**
 * **1× NPN-Transistor (`BC337` oder `2N2222`)** + **1× `1 kΩ` Widerstand** (Basis) + **1× `33 Ω` Widerstand** (LED)
@@ -47,27 +47,84 @@ Ein autarkes, akkubetriebenes **Zwei-Wege-Morse-Kommunikationsmodul** auf Basis 
 | **Piezo-Buzzer (passiv)** | Plus (`+`) / Minus (`-`) | `D8` / `G` | GPIO 15 (`PWM`-Ton) |
 | **Interne Status-LED** | Onboard-LED (invertiert) | `D4` (`LED_BUILTIN`) | GPIO 2 |
 
-*(Hinweis: Beim `1738`-Empfänger sind Pin 1 `GND` und Pin 2 `VCC` im Vergleich zum `1838` vertauscht.)*
+*(Hinweis: Beim `1738`-Empfänger sind Pin 1 `GND` und Pin 2 `VCC` im Vergleich zum `1838` vertauscht. Da `D8` / GPIO 15 beim Booten auf LOW liegen muss, nur einen passiven Piezo-Buzzer verwenden.)*
+
+### Schaltplan & Gesamtverkabelung
+
+![Gesamtverkabelung](verdrahtungsplan_ir_morse_komplett.svg)
 
 ### Arduino-Bibliotheken
+Bitte installiere folgende Bibliotheken über den Arduino Bibliotheksverwalter:
 * `WiFiManager` (by tzapu)
 * `ArduinoJson` (Version 7.x)
 * `Adafruit SSD1306` & `Adafruit GFX Library`
 
----
-
-![Gesamtverkabelung](Anschlussplan.svg)
+*(Alle übrigen Bibliotheken inklusive `ESP8266WebServer`, `ESP8266mDNS`, `EEPROM`, `Wire` und `ArduinoOTA` sind bereits im ESP8266-Boardpaket enthalten.)*
 
 ---
 
-## 🚀 Installation & Inbetriebnahme
+## 🚀 Installation & Ersteinrichtung
 
-1. **Sicherheitshinweis:** Stelle den Akku-Hauptschalter (`ON/OFF`) vor dem Anschließen eines USB-Kabels an den Wemos D1 Mini unbedingt auf **`OFF`**.
-2. Lege den Haupt-Sketch (`Smarter_Morsecode_V3.ino`), **`anleitung.h`** und **`bootscreen.h`** in denselben Sketch-Ordner und flashe den Code auf beide Wemos D1 Mini Boards.
-3. Verbinde dich nach dem Start mit dem WLAN-Hotspot **`Morse-Setup`** (ohne Passwort) und richte unter `http://192.168.4.1` dein 2,4-GHz-Heimnetz ein.
-4. Öffne im Browser **`http://morse1.local`** (bzw. die vom Router vergebene IP-Adresse).
-5. Vergib im Setup-Assistenten dein **Admin-/OTA-Passwort**, den **Gerätenamen** (`morse1` für Modul 1, `morse2` für Modul 2) sowie das **Start-Tempo in WPM** (auf beiden Modulen denselben Wert wählen).
-6. Richte beide Module grob zueinander aus und sende deine erste Nachricht über das Web-Dashboard oder direkt über die Hand-Morsetaste – die empfangenen Zeichen erscheinen sofort im Browser und auf dem OLED-Display!
+### 1. Dateien vorbereiten & flashen (Wichtig!)
+1. **Sicherheitshinweis:** Stelle den Akku-Hauptschalter (`ON/OFF`) vor dem Anschließen eines USB-Kabels an den Wemos D1 Mini unbedingt auf **`OFF`**, damit keine Rückströme in den Akku fließen!
+2. Lege **`Smarter_Morsecode_V4.ino`**, **`anleitung.h`** und **`bootscreen.h`** in denselben Sketch-Ordner.
+3. Wähle in der Arduino IDE unter **Werkzeuge** die passenden Board-Einstellungen aus:
+   * **Board:** `LOLIN(WEMOS) D1 R2 & mini` (oder `NodeMCU 1.0 (ESP-12E Module)`)
+   * **Flash Size:** `4MB (FS:2MB OTA:~1019KB)`
+   * **Erase Flash:** Bei Erstinstallation oder Projektwechsel einmalig auf **`All Flash Contents`** stellen.
+4. Kompiliere den Sketch und flashe ihn auf beide Wemos D1 Mini Boards.
+
+### 2. WLAN & Basis-Setup durchführen
+1. Nach dem ersten Start erscheint der Bootscreen auf dem OLED-Display und der ESP8266 spannt für 3 Minuten einen offenen WLAN-Hotspot auf: **`Morse-Setup`** (ohne Passwort).
+2. Verbinde dich per Smartphone oder PC mit **`Morse-Setup`**, öffne **`http://192.168.4.1`** und richte unter *Configure WiFi* dein 2,4-GHz-Heimnetz ein.
+3. Öffne anschließend im Browser **`http://morse1.local`** (bzw. die vom Router vergebene IP-Adresse).
+4. Es erscheint automatisch die **Ersteinrichtungs-Maske**:
+   * **Admin- & OTA-Passwort** festlegen (mindestens 4 Zeichen; schützt Einstellungen und Over-the-Air-Updates)
+   * **Gerätenamen** vergeben (`morse1` für Modul 1, `morse2` für Modul 2)
+   * **Standard-Tempo in WPM** wählen (z. B. `10 WPM` – auf beiden Modulen denselben Wert einstellen)
+5. Klicke auf **„Einrichtung abschließen & starten“** – beide Module sind nun einsatzbereit!
+
+---
+
+## 🎛️ Bedienung am Gerät & im Browser
+
+### Am Gerät (OLED & Hand-Morsetaste)
+* **Bootscreen & Auto-Standby:** Beim Start zeigt das 0,91"-OLED-Display das IR-Morse-Logo samt Ladebalken. Nach **60 Sekunden Inaktivität** (sowie während der Nachtruhe) schaltet sich das Display automatisch ab. Ein eingehendes IR-Signal weckt es sofort auf; ein kurzer erster Druck auf die Hand-Morsetaste (`D7`) weckt das Display stumm auf, ohne ein ungewolltes Zeichen zu senden.
+* **Manuelles Morsen (`D7`):** Ab dem nächsten Drücken sendet der Taster direkt den 38-kHz-IR-Träger und gibt den Mithörton über den Buzzer aus – komplett autark auch ohne Smartphone oder WLAN-Verbindung.
+
+### Im Web-Dashboard (`http://morse1.local` bzw. IP-Adresse)
+* **Status-Karte:** Live-Datum & Uhrzeit, Gerätename, pulsierender Betriebsstatus (`BEREIT` / `SENDE IR-SIGNAL...` / `EMPFANGE IR-SIGNAL...`), aktuelles Tempo (`WPM` / `ms`), Tonhöhe (`Hz`) sowie Live-Morsezeichen-Puffer (`RX-Puffer`).
+* **Nachricht senden (IR):** Eingabefeld mit Live-Zeichenzähler und berechneter Sendedauer, Schnellwahl-Buttons (`SOS`, `Martin makes Tech`, `73`) sowie **Stopp**-Taste zum sofortigen Abbrechen.
+* **Empfangene Nachricht (IR):** Live-Dekodierung eingehender Nachrichten inklusive Zeichen- und Sendezähler sowie **Löschen**-Button.
+* **Audio & Tempo:** Direkte Umschalter ohne Passwort für **Buzzer (`AN`/`AUS`)**, **LED (`AN`/`AUS`)**, **Test-Ton** und stufenloser **WPM-Schieberegler (`1–40 WPM`)**.
+* **Einstellungen (Passwortgeschützt):** mDNS-Gerätename, WPM, Buzzer-Tonhöhe (`200–4000 Hz`), Nachtruhe-Zeitraum (Buzzer, LED & OLED aus), NTP-Server, JSON-Backup (`morse_transceiver_backup.json`) & Restore, Passwortwechsel, WLAN-/Werks-Reset, Neustart sowie direktes `.bin`-Firmware-Update.
+* **Footer & integrierte Anleitung:** Zeigt WLAN-Signalstärke (`dBm`), Batteriespannung (`V`) und Prozent mit farbigem Batterie-Symbol, klickbaren mDNS-Link, Systemdiagnose (`Uptime`, freies `RAM`, `Reset-Grund`) sowie den direkten Link zur eingebetteten Bedienungsanleitung samt Schaltplan und Morse-Code-Übersicht (`/anleitung`).
+
+---
+
+## 🔄 Kabellose Firmware-Updates (OTA & Browser)
+
+Künftige Updates lassen sich auf drei Wegen ohne USB-Kabel einspielen (besonders praktisch im eingebauten Akku-Betrieb):
+1. **Direkt im Web-Dashboard:** In der Arduino IDE über **Sketch → Kompilierte Binärdatei exportieren** eine `.bin`-Datei erzeugen, im entsperrten Einstellungsbereich unten auf den blauen Button **„Firmware-Update“** klicken und die `.ino.bin`-Datei auswählen.
+2. **Über die Arduino IDE (ArduinoOTA):** Unter **Werkzeuge → Port → Netzwerk-Ports** (`morse1 @ lokale IP`) auswählen und direkt flashen (Passwort = dein Admin-/OTA-Passwort).
+3. **Über das WiFiManager-Portal (`http://192.168.4.1`):** Falls der Hotspot `Morse-Setup` aktiv ist, lässt sich dort unter **„Update“** ebenfalls eine `.bin`-Datei hochladen.
+
+---
+
+## 🔒 Datenschutz, Sicherheit & Systemverwaltung
+
+* Alle Zugangsdaten (WLAN, Admin-Passwort) sowie die Morse- und Geräteparameter werden ausschließlich lokal im **EEPROM** bzw. Flash-Speicher deines ESP8266 abgelegt.
+* Über den Button **„Sichern“** im entsperrten Einstellungsbereich kannst du deine gesamte Konfiguration jederzeit als `.json`-Datei sichern (`morse_transceiver_backup.json`) und bei Bedarf wiederherstellen.
+
+---
+
+## ⚡ Akku-Betrieb, Laden & Sicherheitshinweise
+
+* **Laden über TP4056:** Schließe ein 5-V-USB-Netzteil an die Ladebuchse des TP4056 an (`CHG` Rot = lädt mit ca. 1 A, `FULL` Blau/Grün = voll bei 4,2 V). Zum reinen Laden kann der `ON/OFF`-Schalter auf `OFF` bleiben.
+* **Tiefentladeschutz:** Der 18650-Akku wird an `B+` / `B-` und die Last an `OUT+` / `OUT-` angeschlossen. Sinkt die Akkuspannung unter ca. 2,5 V, trennt die Schutzschaltung die Last automatisch (zum Freigeben kurz per USB anladen).
+* **Wichtige Sicherheitshinweise:**
+  * `OUT+` (über den Schalter) ausschließlich an den **`5V`-Pin** des Wemos D1 Mini anschließen – **niemals direkt an `3V3`** (Zerstörungsgefahr!).
+  * Niemals den Akku-Schalter auf `ON` lassen, während gleichzeitig ein USB-Kabel am Wemos D1 Mini selbst angeschlossen ist.
 
 ---
 
@@ -79,7 +136,25 @@ Im Projekt ist ein parametrisches, zweigeteiltes Schnappgehäuse (`gehaeuse_ir_m
 * **Optische Trennblende:** Ein 4 mm tiefer Schacht vor dem `1838`-Empfänger schirmt diesen vor seitlichem Raumlicht und Selbst-Blendung durch die benachbarte IR-Sende-LED ab.
 * **Rückseitige Anschlüsse:** Passgenaue Aussparungen für die Ladebuchse des `TP4056`-Moduls (Micro-USB / USB-C) und den `ON/OFF`-Schiebeschalter (`SS12D00G3`).
 * **Funktions-Deckel mit OLED & Gravur:** Enthält einen bündigen Sichtausschnitt (`25,5 × 8,4 mm`) samt Halterahmen für das `0,91"`-OLED-Display, einen Klemmring für den Ø 12-mm-Piezo-Summer samt Schallgitter, eine 12,2-mm-Bohrung für die Hand-Morsetaste (`KEY`), zwei Sichtlöcher für die Lade-LEDs (`CHG` / `FULL`) sowie eingravierte Beschriftungen auf der Oberseite.
+* **Druckempfehlungen:**
+  * **Ausrichtung:** Beide Teile flach auf dem Druckbett liegend drucken (den Deckel mit der gravierten Außenseite nach unten – die Spiegelung ist im OpenSCAD-Skript bereits berücksichtigt).
+  * **Material & Einstellungen:** **PLA** oder **PETG**, `0,20 mm` Schichthöhe, `20 %` Infill, **keine Stützstrukturen (Supports)** erforderlich.
+  * **Export in OpenSCAD:** Über die Variable `part` am Anfang der Datei lassen sich Bodenwanne (`"base"`), Deckel (`"lid"`) oder beide Teile zusammen (`"both"`) als `.stl` exportieren.
 
-### Druckempfehlungen
-* **Ausrichtung:** Beide Teile flach auf dem Druckbett liegend drucken (den Deckel mit der gravierten Außenseite nach unten – die Spiegelung ist im OpenSCAD-Skript bereits berücksichtigt).
-* **Material & Einstellungen:** **PLA** oder **PETG**, **0,2 mm Schichthöhe**, 20 % Infill, **keine Stützstrukturen (Supports)** erforderlich.
+---
+
+## ☕ Unterstützung
+
+Wenn dir dieses Projekt gefällt, du es erfolgreich nachgebaut hast und meine Arbeit freiwillig mit einem Kaffee unterstützen möchtest, freue ich mich sehr darüber:
+
+[![GitHub Sponsors – Kaffee spendieren](https://shields.io)](https://github.com)
+
+---
+
+## ⚠️ Haftungsausschluss & Sicherheitshinweis
+
+Alle in diesem Repository bereitgestellten Schaltpläne, Quellcodes, 3D-Druckdateien und Anleitungen wurden nach bestem Wissen und Gewissen erstellt, dienen jedoch ausschließlich zu Informations- und Bastelzwecken.
+
+* **Nachbau auf eigene Gefahr:** Der Nachbau, die Installation und der Betrieb der Hardware und Software erfolgen vollständig auf eigenes Risiko.
+* **Elektrische Sicherheit:** Bei Projekten, die mit Lithium-Ionen-Akkus (`18650`), Kleinspannung oder in der Nähe von Netzspannung betrieben werden, sind die geltenden Sicherheits- und VDE-Vorschriften einzuhalten. Lithium-Ionen-Zellen dürfen niemals kurzgeschlossen, verpolt oder ohne funktionierende Schutzschaltung betrieben werden.
+* **Keine Gewährleistung:** Es wird keinerlei Haftung oder Gewährleistung für die Richtigkeit, Vollständigkeit, Funktion sowie für eventuelle direkte oder indirekte Schäden an Personen, Geräten oder Gebäuden übernommen.
