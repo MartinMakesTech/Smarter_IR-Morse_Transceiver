@@ -65,14 +65,16 @@ Bitte installiere folgende Bibliotheken über den Arduino Bibliotheksverwalter:
 
 ## 🚀 Installation & Ersteinrichtung
 
-### 1. Dateien vorbereiten & flashen (Wichtig!)
-1. **Sicherheitshinweis:** Stelle den Akku-Hauptschalter (`ON/OFF`) vor dem Anschließen eines USB-Kabels an den Wemos D1 Mini unbedingt auf **`OFF`**, damit keine Rückströme in den Akku fließen!
-2. Lege **`Smarter_Morsecode_V4.ino`**, **`anleitung.h`** und **`bootscreen.h`** in denselben Sketch-Ordner.
-3. Wähle in der Arduino IDE unter **Werkzeuge** die passenden Board-Einstellungen aus:
-   * **Board:** `LOLIN(WEMOS) D1 R2 & mini` (oder `NodeMCU 1.0 (ESP-12E Module)`)
-   * **Flash Size:** `4MB (FS:2MB OTA:~1019KB)`
-   * **Erase Flash:** Bei Erstinstallation oder Projektwechsel einmalig auf **`All Flash Contents`** stellen.
-4. Kompiliere den Sketch und flashe ihn auf beide Wemos D1 Mini Boards.
+Du musst den Quellcode nicht bearbeiten oder neu kompilieren. Alle Einstellungen (WLAN, API-Keys, Passwörter, Grenzwerte und ntfy-Push-Kanäle) werden nach dem Flashen bequem im Browser eingerichtet.
+
+Option 1: 1-Klick-Installation im Browser (Empfohlen)
+Öffne den Circuit Boards & Grain Web-Flasher mit Google Chrome, Microsoft Edge oder Brave.
+Verbinde deinen Wemos D1 Mini (ESP8266) per Daten-USB-Kabel mit dem Computer (bei der Smarten Spardose Pro vorher RX/TX kurz abziehen).
+Wähle dieses Projekt aus dem Dropdown-Menü, klicke auf „Firmware jetzt per USB flashen“ und wähle den USB-COM-Port (CH340 / CP2102) aus.
+Option 2: Fertige .bin-Datei herunterladen (für manuelles Flashen oder Browser-Update)
+Falls du die Firmware lieber manuell einspielen möchtest, kannst du die aktuellste .bin-Datei direkt aus dem zentralen Firmware-Ordner herunterladen:
+
+📥 Direkt-Download: (https://github.com/MLin2133/Smart-Pro-Flasher/raw/main/firmware/morse.bin)
 
 ### 2. WLAN & Basis-Setup durchführen
 1. Nach dem ersten Start erscheint der Bootscreen auf dem OLED-Display und der ESP8266 spannt für 3 Minuten einen offenen WLAN-Hotspot auf: **`Morse-Setup`** (ohne Passwort).
