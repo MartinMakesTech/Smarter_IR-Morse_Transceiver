@@ -56,6 +56,10 @@ Ein autarkes, akkubetriebenes **Zwei-Wege-Morse-Kommunikationsmodul** auf Basis 
 
 ---
 
+![Gesamtverkabelung](Anschlussplan.svg)
+
+---
+
 ## 🚀 Installation & Inbetriebnahme
 
 1. **Sicherheitshinweis:** Stelle den Akku-Hauptschalter (`ON/OFF`) vor dem Anschließen eines USB-Kabels an den Wemos D1 Mini unbedingt auf **`OFF`**.
