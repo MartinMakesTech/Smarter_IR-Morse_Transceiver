@@ -51,7 +51,7 @@ Ein autarkes, akkubetriebenes **Zwei-Wege-Morse-Kommunikationsmodul** auf Basis 
 
 ### Schaltplan & Gesamtverkabelung
 
-![Gesamtverkabelung](verdrahtungsplan_ir_morse_komplett.svg)
+![Gesamtverkabelung](Anschlussplan.svg)
 
 ### Arduino-Bibliotheken
 Bitte installiere folgende Bibliotheken über den Arduino Bibliotheksverwalter:
