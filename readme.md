@@ -79,4 +79,3 @@ Im Projekt ist ein parametrisches, zweigeteiltes Schnappgehäuse (`gehaeuse_ir_m
 ### Druckempfehlungen
 * **Ausrichtung:** Beide Teile flach auf dem Druckbett liegend drucken (den Deckel mit der gravierten Außenseite nach unten – die Spiegelung ist im OpenSCAD-Skript bereits berücksichtigt).
 * **Material & Einstellungen:** **PLA** oder **PETG**, **0,2 mm Schichthöhe**, 20 % Infill, **keine Stützstrukturen (Supports)** erforderlich.
-* **Export in OpenSCAD:** Über die Variable `part` am Anfang der Datei lassen sich Bodenwanne (`"base"`), Deckel (`"lid"`) oder beide Teile zusammen (`"both"`) als `.stl` exportieren.
