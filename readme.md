@@ -73,7 +73,7 @@ Wähle dieses Projekt aus dem Dropdown-Menü, klicke auf „Firmware jetzt per U
 Option 2: Fertige .bin-Datei herunterladen (für manuelles Flashen oder Browser-Update)
 Falls du die Firmware lieber manuell einspielen möchtest, kannst du die aktuellste .bin-Datei direkt aus dem zentralen Firmware-Ordner herunterladen:
 
-📥 Direkt-Download: (https://github.com/MLin2133/Smart-Pro-Flasher/raw/main/firmware/fallblattuhr.bin)
+📥 Direkt-Download: (https://github.com/MLin2133/Smart-Pro-Flasher/raw/main/firmware/morse.bin)
 
 ### 2. WLAN & Basis-Setup durchführen
 1. Nach dem ersten Start erscheint der Bootscreen auf dem OLED-Display und der ESP8266 spannt für 3 Minuten einen offenen WLAN-Hotspot auf: **`Morse-Setup`** (ohne Passwort).
